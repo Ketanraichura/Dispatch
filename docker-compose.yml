@@ -1,0 +1,42 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: jobqueue
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 2s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build: .
+    ports:
+      - "3001:3001"
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@postgres:5432/jobqueue
+      PORT: "3001"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    command: sh -c "npx tsx db/migrate.ts && npx tsx src/api.ts"
+
+  worker:
+    build: .
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@postgres:5432/jobqueue
+      WORKER_ID: worker-1
+      POLL_INTERVAL_MS: "1000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    command: npx tsx src/worker.ts
+
+volumes:
+  pgdata:
