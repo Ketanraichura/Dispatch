@@ -31,8 +31,11 @@ services:
     build: .
     environment:
       DATABASE_URL: postgresql://postgres:postgres@postgres:5432/jobqueue
-      WORKER_ID: worker-1
       POLL_INTERVAL_MS: "1000"
+      RETRY_DELAY_MS: "5000"
+      HEARTBEAT_INTERVAL_MS: "60000"
+      JOB_RETENTION_HOURS: "24"
+      CLEANUP_INTERVAL_MS: "300000"
     depends_on:
       postgres:
         condition: service_healthy

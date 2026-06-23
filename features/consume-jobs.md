@@ -30,7 +30,6 @@ As a developer, I want worker processes to consume jobs so that queued tasks act
 - PostgreSQL `SELECT ... FOR UPDATE SKIP LOCKED` and `UPDATE` queries.
 
 ## Affected Files
-*(Fill as you build)*
 - `src/worker.ts`
 - `src/db.ts`
 - `src/handlers.ts`

@@ -28,7 +28,6 @@ As a developer, I want failed jobs to retry automatically so that transient erro
 - Updates to `jobs` table.
 
 ## Affected Files
-*(Fill as you build)*
 - `src/worker.ts`
 - `src/db.ts`
 

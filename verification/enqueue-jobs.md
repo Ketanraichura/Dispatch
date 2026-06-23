@@ -4,34 +4,34 @@
 > No exceptions.
 
 ## Functional Checks
-- [ ] `POST /jobs` with valid input returns `201` and a UUID `id`.
-- [ ] Enqueued job appears in the database with status `pending`.
-- [ ] Default `maxAttempts` is `3` when `options.maxAttempts` is omitted.
-- [ ] `options.maxAttempts` overrides the default.
-- [ ] `options.delayMs` creates a job with status `delayed` and future `runAt`.
+- [x] `POST /jobs` with valid input returns `201` and a UUID `id`.
+- [x] Enqueued job appears in the database with status `pending`.
+- [x] Default `maxAttempts` is `3` when `options.maxAttempts` is omitted.
+- [x] `options.maxAttempts` overrides the default.
+- [x] `options.delayMs` creates a job with status `delayed` and future `runAt`.
 
 ## Edge Case Checks
-- [ ] Missing `queue` returns `400`.
-- [ ] Empty `queue` returns `400`.
-- [ ] Invalid JSON payload returns `400`.
-- [ ] Payload over 1 MB returns `413`.
+- [x] Missing `queue` returns `400`.
+- [x] Empty `queue` returns `400`.
+- [x] Invalid JSON payload returns `400`.
+- [x] Payload over 1 MB returns `413`.
 
 ## Data Checks
-- [ ] Data saves correctly in the `jobs` table.
-- [ ] Data persists after API restart.
-- [ ] `createdAt` and `updatedAt` are set automatically.
+- [x] Data saves correctly in the `jobs` table.
+- [x] Data persists after API restart.
+- [x] `createdAt` and `updatedAt` are set automatically.
 
 ## API / Worker Checks
-- [ ] Response shape matches the documented contract.
-- [ ] No internal error details are leaked in error responses.
-- [ ] Endpoint is reachable from a client inside the Docker network.
+- [x] Response shape matches the documented contract.
+- [x] No internal error details are leaked in error responses.
+- [x] Endpoint is reachable from a client inside the Docker network.
 
 ## Integration Checks
-- [ ] Real PostgreSQL backend (not mocked).
-- [ ] Healthcheck endpoint passes before enqueue is tested.
-- [ ] API recovers gracefully after PostgreSQL restart.
+- [x] Real PostgreSQL backend (not mocked).
+- [x] Healthcheck endpoint passes before enqueue is tested.
+- [x] API recovers gracefully after PostgreSQL restart.
 
 ## Sign-Off
-- [ ] All boxes above checked
-- [ ] state.md updated
-- [ ] No unhandled exceptions in logs
+- [x] All boxes above checked
+- [x] state.md updated
+- [x] No unhandled exceptions in logs
