@@ -47,6 +47,29 @@ app.post("/jobs", async (req, res) => {
   });
 });
 
+// ---------- Stats ----------
+
+app.get("/stats", async (_req, res) => {
+  try {
+    const { rows } = await pool.query(`
+      SELECT status, count(*)::int AS count
+      FROM jobs
+      GROUP BY status
+    `);
+    const stats: Record<string, number> = {};
+    for (const r of rows) stats[r.status] = r.count;
+    res.json({
+      pending: stats.pending ?? 0,
+      active: stats.active ?? 0,
+      delayed: stats.delayed ?? 0,
+      completed: stats.completed ?? 0,
+      failed: stats.failed ?? 0,
+    });
+  } catch {
+    res.status(503).json({ error: "Database unavailable" });
+  }
+});
+
 // ---------- Get job ----------
 
 app.get("/jobs/:id", async (req, res) => {

@@ -27,3 +27,12 @@ register("test-slow", async (payload, job) => {
   await new Promise((r) => setTimeout(r, ms));
   console.log(`[test-slow] job ${job.id} done`);
 });
+
+// test handler: fails first N attempts, then succeeds (for retry-success verification)
+register("test-flaky", async (payload, job) => {
+  const failUntil = Number(payload.failUntil) || 2;
+  if (job.attempts <= failUntil) {
+    throw new Error(`test-flaky: attempt ${job.attempts} (fails until attempt ${failUntil})`);
+  }
+  console.log(`[test-flaky] job ${job.id} succeeded on attempt ${job.attempts}`);
+});

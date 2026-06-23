@@ -153,3 +153,33 @@
 **Trade-off accepted:** Adds periodic DELETE queries; cleanup runs in the worker process (not a dedicated service).
 **Date:** 2026-06-24
 **Interview angle:** "Without cleanup, the poll query degrades linearly with table size. I added configurable retention that runs in the worker, deleting old completed/failed jobs periodically."
+
+---
+
+## Decision: GET /stats endpoint
+**Chose:** Simple `SELECT status, count(*) FROM jobs GROUP BY status` query. No caching.
+**Why:** Lightweight observability for queue depth. Single SQL query, no additional infrastructure.
+**Rejected:** Prometheus metrics, in-memory counters, separate stats service.
+**Trade-off accepted:** Query runs on every request; negligible at low throughput.
+**Date:** 2026-06-24
+**Interview angle:** "I added a stats endpoint for basic observability. A single GROUP BY query gives instant visibility into queue health without adding caching or metrics infrastructure."
+
+---
+
+## Decision: test-flaky handler
+**Chose:** Handler that fails first N attempts then succeeds, controlled by `payload.failUntil`.
+**Why:** Needed to verify retry success after intermediate failures — a critical queue behavior that test-fail (always fails) and test-slow (always succeeds) cannot test.
+**Rejected:** Mocking handler behavior, separate test files.
+**Trade-off accepted:** Adds test-only handler to production code.
+**Date:** 2026-06-24
+**Interview angle:** "I added a flaky handler to test the retry-success path. It fails until a configurable attempt, then succeeds — proving the queue correctly handles transient failures."
+
+---
+
+## Decision: Stress test approach
+**Chose:** Manual bash scripts with curl + psql against real Docker Compose services. No test framework.
+**Why:** The queue's correctness depends on real PostgreSQL behavior (row locks, FOR UPDATE SKIP LOCKED). Mocking would miss concurrency bugs.
+**Rejected:** Jest/Vitest with mocked DB, k6 for load testing.
+**Trade-off accepted:** Tests are not automated in CI; manual execution required.
+**Date:** 2026-06-24
+**Interview angle:** "I ran all stress tests against real PostgreSQL in Docker. Mocking the database would miss the exact concurrency bugs I'm trying to prevent — row lock contention, lease races, duplicate claims."

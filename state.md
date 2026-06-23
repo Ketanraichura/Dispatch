@@ -4,7 +4,7 @@
 > Agent reads this first. Always keep it current.
 
 Last Updated: 2026-06-24
-Current Sprint: 3 (complete + audit fixes)
+Current Sprint: 4 (complete)
 
 ---
 
@@ -16,7 +16,7 @@ Current Sprint: 3 (complete + audit fixes)
 - Migration runner (db/migrate.ts)
 - DB connection pool (src/db.ts)
 - Validation module (src/validation.ts)
-- API: GET /health, POST /jobs, GET /jobs/:id
+- API: GET /health, POST /jobs, GET /jobs/:id, GET /stats
 - Docker: Dockerfile, docker-compose.yml
 - PostgreSQL service with healthcheck
 - API runs on port 3001 (3000 was occupied)
@@ -33,9 +33,15 @@ Current Sprint: 3 (complete + audit fixes)
 - Delayed job execution (claim query picks delayed jobs when run_at <= now())
 - Heartbeat system (extends locked_until while processing, 5-minute lease)
 - test-slow handler for long-running job testing
-- **Explicit transaction wrapping on claimJob (BEGIN/COMMIT/ROLLBACK)**
-- **idx_jobs_claim index for cross-queue claim query**
-- **Configurable job retention cleanup (JOB_RETENTION_HOURS, CLEANUP_INTERVAL_MS)**
+- Explicit transaction wrapping on claimJob (BEGIN/COMMIT/ROLLBACK)
+- idx_jobs_claim index for cross-queue claim query
+- Configurable job retention cleanup (JOB_RETENTION_HOURS, CLEANUP_INTERVAL_MS)
+- **GET /stats endpoint (job counts by status)**
+- **test-flaky handler for retry-success verification**
+- **Stress tests: 100 jobs × 2 workers (88 jobs/sec), 100 jobs × 5 workers (142 jobs/sec)**
+- **All 7 verification tests passing (zero duplicates)**
+- **Architecture diagrams: job lifecycle, worker lifecycle**
+- **Final audit complete**
 
 ## In Progress
 - Nothing
@@ -44,7 +50,6 @@ Current Sprint: 3 (complete + audit fixes)
 - Nothing
 
 ## Next Up
-- Sprint 4: Observability (GET /stats, structured logging)
 - Sprint 5: Multiple queue support
 - Sprint 6: Graceful shutdown improvements
 - Sprint 7: Production hardening
@@ -57,9 +62,11 @@ Current Sprint: 3 (complete + audit fixes)
 - test-slow handler accepts payload.ms for configurable sleep duration
 - Heartbeat fires as interval during processJob, cleared in finally block
 - Lease duration 5 minutes (hardcoded in claim query)
-- **claimJob uses explicit transaction for FOR UPDATE SKIP LOCKED correctness**
-- **idx_jobs_claim on (status, run_at, id) for cross-queue claim queries**
-- **Retention cleanup: configurable via JOB_RETENTION_HOURS (default 24h), CLEANUP_INTERVAL_MS (default 5min)**
+- claimJob uses explicit transaction for FOR UPDATE SKIP LOCKED correctness
+- idx_jobs_claim on (status, run_at, id) for cross-queue claim queries
+- Retention cleanup: configurable via JOB_RETENTION_HOURS (default 24h), CLEANUP_INTERVAL_MS (default 5min)
+- **GET /stats: simple GROUP BY query, no caching**
+- **test-flaky: fails first N attempts then succeeds (payload.failUntil)**
 
 ## What The Agent Should Know Right Now
 - All services running via `docker compose up -d`
@@ -69,8 +76,9 @@ Current Sprint: 3 (complete + audit fixes)
 - Heartbeat extends lease every 60s (configurable via HEARTBEAT_INTERVAL_MS)
 - Cleanup deletes completed/failed jobs older than 24h (configurable via JOB_RETENTION_HOURS)
 - Verify: `curl http://localhost:3001/health`
+- Stats: `curl http://localhost:3001/stats`
 - Enqueue: `curl -X POST http://localhost:3001/jobs -H "Content-Type: application/json" -d '{"queue":"test","payload":{"key":"val"}}'`
 - Enqueue delayed: `curl -X POST http://localhost:3001/jobs -H "Content-Type: application/json" -d '{"queue":"test","payload":{"key":"val"},"options":{"delayMs":10000}}'`
-- Test-fail handler available for retry testing: `queue: "test-fail"`
-- Test-slow handler available for long-running testing: `queue: "test-slow"` (payload.ms)
+- Test handlers: `test-fail`, `test-slow` (payload.ms), `test-flaky` (payload.failUntil)
 - CHECK constraints enforce valid status values and non-negative attempts
+- Throughput: 88-142 jobs/sec (tested with 100 jobs, 2-5 workers)

@@ -70,7 +70,7 @@ Fetch the current state of a job.
 
 ### `GET /stats`
 
-*(Optional / if time permits)* Return aggregate job counts by status.
+Return aggregate job counts by status.
 
 **Response 200:**
 ```json
@@ -82,6 +82,9 @@ Fetch the current state of a job.
   "delayed": 4
 }
 ```
+
+**Implementation:** `SELECT status, count(*)::int FROM jobs GROUP BY status`
+**Error Response 503:** `{ "error": "Database unavailable" }`
 
 ## Worker Internal Interface
 
